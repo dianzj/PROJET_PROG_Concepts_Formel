@@ -1,6 +1,6 @@
 #ifndef BITSET_H
 #define BITSET_H
-
+#include <stddef.h>
 #include <limits.h>
 #include <stdint.h>
 
@@ -12,5 +12,6 @@ typedef uint64_t word;
 
 /* Mot dont tous les bits valent 1 */
 #define WORD_MAX (~((word)0))
+
 
 #endif /* BITSET_H */

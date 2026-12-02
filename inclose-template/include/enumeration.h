@@ -10,10 +10,55 @@ typedef struct {
     const word *intent; /* bitset d'attributs (words_per_obj mots) */
 } Concept;
 
+typedef struct{
+    word *extent;
+    size_t j;
+} child;
 /* Fonction de rappel appelée sur chaque concept énuméré.
    Attention : les bitsets pointés par c peuvent être réutilisés après le
    retour du callback ; il faut les copier pour les conserver. */
 typedef void (*concept_cb)(const FormalContext *ctx, const Concept *c, void *user);
+
+/* Intersection de deux ensemble du meme type calculer surplace
+  -A: premier ensemble (bitset de n mots),Modifie contient A ∩ B apres l appel
+  -B=i_prime: second ens (bitset de n mots) ,non modifier;
+  -n:nombre de mots de mot de deux bitsets (nb_word_obj pour des obj,nb_word_att pour les att)
+  un elemnent k appartient a un ensemble ssi son bit k vaut 1.
+  ex:A∩i' avec b=ctx->incident +i*nb_word_obj et n=nb_word_obj
+     B∩D avec deux intent et n=nb_word_att*/
+static inline void intersection(word *C,const word *A,const word *i_prime,size_t n){
+        for (size_t obj=0;obj<n;obj++){ /* concerve les objet qui ont l attribue i */
+                C[obj]=A[obj] & i_prime[obj];
+            }
+        
+        }
+
+/* VERIFIE si A est inclus dans B
+  -A: premier ensemble (bitset de n mots)
+  -B: second ens (bitset de n mots) 
+  -n:nombre de mots de mot de deux bitsets (nb_word_obj pour des obj,nb_word_att pour les att)
+  A est inclus dans B  ssi pour chaque element k de A tel que si le bit k vaut 1 dans A il le vaut aussi dans B ssi A &~B vaut 0 sur chaque mots
+  Renvoi 1  si A inclut dans B 0 sinon
+  condition:le bit de remplissage de A doit etre a zero
+  */      
+static inline int inclusion(const word *A,const word *B,size_t n){
+    for(size_t mots =0;mots<n;mots++){
+       if((A[mots] &~ B[mots])!=0){
+        return 0;
+       } 
+    }
+    return 1;
+}    
+
+static inline int test_vide(word *extent,size_t nb_mot){
+    
+    for(size_t i=0;i<nb_mot;i++){
+        if(extent[i]!=0){
+            return 0;
+        }
+    }
+    return 1;
+}
 
 /* Chaque fonction retourne le nombre de concepts énumérés (extent non vide). */
 
